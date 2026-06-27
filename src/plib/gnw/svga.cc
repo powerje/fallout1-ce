@@ -91,7 +91,12 @@ bool svga_init(VideoOptions* video_options)
     Uint32 windowFlags = SDL_WINDOW_OPENGL | SDL_WINDOW_ALLOW_HIGHDPI;
 
     if (video_options->fullscreen) {
-        windowFlags |= SDL_WINDOW_FULLSCREEN;
+        // Borderless desktop fullscreen instead of exclusive mode-changing
+        // fullscreen. On macOS (Retina/Apple Silicon) SDL_WINDOW_FULLSCREEN
+        // switches the display mode to width x height, which fails on panels
+        // without that exact mode. FULLSCREEN_DESKTOP keeps the native
+        // resolution; the renderer's logical size scales the game to fill it.
+        windowFlags |= SDL_WINDOW_FULLSCREEN_DESKTOP;
     }
 
     gSdlWindow = SDL_CreateWindow(GNW95_title, SDL_WINDOWPOS_UNDEFINED, SDL_WINDOWPOS_UNDEFINED,
